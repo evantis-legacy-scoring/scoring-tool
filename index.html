@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktives Scoring-Modell Testamentspotenzial</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .scoring-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .scoring-table {
+            flex: 1;
+        }
+        
+        .score-panel {
+            width: 300px;
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .category-header {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px 10px;
+            font-size: 1.1em;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+        
+        .criteria {
+            font-weight: 500;
+            color: #2c3e50;
+            width: 220px;
+            background-color: #f8f9fa;
+        }
+        
+        .values {
+            width: auto;
+        }
+        
+        .option-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .score-option {
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+            min-width: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .score-option:hover {
+            background: #d5dbdb;
+            border-color: #85929e;
+            transform: translateY(-2px);
+        }
+        
+        .score-option.selected {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            border-color: #27ae60;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+        
+        .option-text {
+            font-size: 13px;
+            line-height: 1.2;
+        }
+        
+        .option-points {
+            font-size: 16px;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .score-option.selected .option-points {
+            color: white;
+        }
+        
+        .score-panel h2 {
+            margin: 0 0 20px 0;
+            font-size: 1.8em;
+            font-weight: 300;
+            text-align: center;
+        }
+        
+        .total-score {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .score-number {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .lead-result {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .lead-badge {
+            font-size: 1.5em;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .a-lead { 
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: #2c3e50;
+        }
+        .b-lead { 
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+        }
+        .c-lead { 
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .reset-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+        }
+        
+        .category-score {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            margin: 5px 0;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        @media (max-width: 1200px) {
+            .scoring-container {
+                flex-direction: column;
+            }
+            
+            .score-panel {
+                width: 100%;
+                position: relative;
+                top: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .option-grid {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .score-option {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Interaktives Scoring-Modell Testamentspotenzial</h1>
+            <p>Klicken Sie auf die Bewertungsoptionen zur automatischen Berechnung</p>
+        </div>
+        
+        <div class="scoring-container">
+            <div class="scoring-table">
+                <table>
+                    <tr class="category-header">
+                        <td colspan="2">1. DEMOGRAFIE</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Alter</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="demografie" data-criteria="alter" data-points="0">
+                                    <div class="option-text">unter 40 Jahre</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="alter" data-points="5">
+                                    <div class="option-text">40-60 Jahre</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="alter" data-points="10">
+                                    <div class="option-text">über 60 Jahre</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Zivilstand</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="demografie" data-criteria="zivilstand" data-points="0">
+                                    <div class="option-text">geschieden</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="zivilstand" data-points="5">
+                                    <div class="option-text">verheiratet</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="zivilstand" data-points="8">
+                                    <div class="option-text">verwitwet</div>
+                                    <div class="option-points">8 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="zivilstand" data-points="10">
+                                    <div class="option-text">ledig</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Kinderstatus</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="demografie" data-criteria="kinder" data-points="0">
+                                    <div class="option-text">mit Kindern</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="kinder" data-points="10">
+                                    <div class="option-text">kinderlos</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Nationalität</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="demografie" data-criteria="nationalitaet" data-points="0">
+                                    <div class="option-text">nicht-Schweizer</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="nationalitaet" data-points="10">
+                                    <div class="option-text">Schweizer</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Geschlecht</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="demografie" data-criteria="geschlecht" data-points="5">
+                                    <div class="option-text">männlich</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="demografie" data-criteria="geschlecht" data-points="10">
+                                    <div class="option-text">weiblich</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    
+                    <tr class="category-header">
+                        <td colspan="2">2. VERMÖGENSINDIKATOREN</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Eigenheim</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="vermoegen" data-criteria="eigenheim" data-points="0">
+                                    <div class="option-text">nein</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="eigenheim" data-points="10">
+                                    <div class="option-text">ja wertvoll</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Wohnort</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="vermoegen" data-criteria="wohnort" data-points="3">
+                                    <div class="option-text">teuer/steuerhoch</div>
+                                    <div class="option-points">3 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="wohnort" data-points="5">
+                                    <div class="option-text">durchschnittlich</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="wohnort" data-points="8">
+                                    <div class="option-text">steuergünstig</div>
+                                    <div class="option-points">8 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Beruf/Status</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="vermoegen" data-criteria="beruf" data-points="2">
+                                    <div class="option-text">Hilfsarbeiter</div>
+                                    <div class="option-points">2 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="beruf" data-points="4">
+                                    <div class="option-text">Facharbeiter</div>
+                                    <div class="option-points">4 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="beruf" data-points="6">
+                                    <div class="option-text">Angestellter</div>
+                                    <div class="option-points">6 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="beruf" data-points="8">
+                                    <div class="option-text">Akademiker</div>
+                                    <div class="option-points">8 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="vermoegen" data-criteria="beruf" data-points="10">
+                                    <div class="option-text">Unternehmer/leitend</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr class="category-header">
+                        <td colspan="2">3. BINDUNG AN DIE ORGANISATION</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Dauer Spenderbeziehung</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="bindung" data-criteria="dauer" data-points="5">
+                                    <div class="option-text">unter 3 Jahre</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="bindung" data-criteria="dauer" data-points="10">
+                                    <div class="option-text">über 3 Jahre</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="criteria">Regelmäßigkeit</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="bindung" data-criteria="regelmaessig" data-points="2">
+                                    <div class="option-text">sporadisch</div>
+                                    <div class="option-points">2 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="bindung" data-criteria="regelmaessig" data-points="10">
+                                    <div class="option-text">regelmäßig</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Teilnahme Veranstaltungen</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="bindung" data-criteria="veranstaltung" data-points="0">
+                                    <div class="option-text">nein</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="bindung" data-criteria="veranstaltung" data-points="20">
+                                    <div class="option-text">ja</div>
+                                    <div class="option-points">20 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Persönlicher Kontakt</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="bindung" data-criteria="kontakt" data-points="0">
+                                    <div class="option-text">keiner</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="bindung" data-criteria="kontakt" data-points="5">
+                                    <div class="option-text">gelegentlich</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="bindung" data-criteria="kontakt" data-points="10">
+                                    <div class="option-text">intensiv</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr class="category-header">
+                        <td colspan="2">4. WERTE/EINSTELLUNG</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Offenheit Nachlass</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="werte" data-criteria="offenheit" data-points="5">
+                                    <div class="option-text">gering</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="werte" data-criteria="offenheit" data-points="10">
+                                    <div class="option-text">mittel</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="werte" data-criteria="offenheit" data-points="20">
+                                    <div class="option-text">hoch</div>
+                                    <div class="option-points">20 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Altruistische Haltung</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="werte" data-criteria="altruismus" data-points="0">
+                                    <div class="option-text">gering</div>
+                                    <div class="option-points">0 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="werte" data-criteria="altruismus" data-points="5">
+                                    <div class="option-text">mittel</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="werte" data-criteria="altruismus" data-points="10">
+                                    <div class="option-text">hoch</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria">Werte-Kongruenz</td>
+                        <td class="values">
+                            <div class="option-grid">
+                                <div class="score-option" data-category="werte" data-criteria="kongruenz" data-points="5">
+                                    <div class="option-text">neutral</div>
+                                    <div class="option-points">5 Pkt</div>
+                                </div>
+                                <div class="score-option" data-category="werte" data-criteria="kongruenz" data-points="10">
+                                    <div class="option-text">kongruent</div>
+                                    <div class="option-points">10 Pkt</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="score-panel">
+                <h2>Bewertung</h2>
+                
+                <div class="total-score">
+                    <div>Gesamtpunktzahl</div>
+                    <div class="score-number" id="totalScore">0</div>
+                    <div>/ 159 Punkte</div>
+                </div>
+                
+                <div class="lead-result">
+                    <div>Lead-Klassifizierung</div>
+                    <div class="lead-badge" id="leadCategory">Keine Bewertung</div>
+                </div>
+                
+                <div class="category-score">
+                    <strong>Kategorie-Punkte:</strong><br>
+                    <div id="categoryScores">
+                        Demografie: <span id="demografieScore">0</span>/43<br>
+                        Vermögen: <span id="vermoegenScore">0</span>/26<br>
+                        Bindung: <span id="bindungScore">0</span>/50<br>
+                        Werte: <span id="werteScore">0</span>/40
+                    </div>
+                </div>
+                
+                <button class="reset-btn" onclick="resetScoring()">
+                    🔄 Zurücksetzen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedOptions = {};
+        let categoryScores = {
+            demografie: 0,
+            vermoegen: 0,
+            bindung: 0,
+            werte: 0
+        };
+
+        // Event Listener für alle Score-Optionen
+        document.querySelectorAll('.score-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const category = this.dataset.category;
+                const criteria = this.dataset.criteria;
+                const points = parseInt(this.dataset.points);
+                
+                // Entferne Auswahl von anderen Optionen in derselben Zeile
+                const sameRow = document.querySelectorAll(`[data-criteria="${criteria}"]`);
+                sameRow.forEach(opt => opt.classList.remove('selected'));
+                
+                // Wähle die geklickte Option aus
+                this.classList.add('selected');
+                
+                // Speichere die Auswahl
+                const oldPoints = selectedOptions[criteria] || 0;
+                selectedOptions[criteria] = points;
+                
+                // Aktualisiere Kategorie-Score
+                categoryScores[category] = categoryScores[category] - oldPoints + points;
+                
+                // Aktualisiere Anzeige
+                updateScoreDisplay();
+            });
+        });
+
+        function updateScoreDisplay() {
+            // Berechne Gesamtpunktzahl
+            const totalScore = Object.values(selectedOptions).reduce((sum, points) => sum + points, 0);
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            // Aktualisiere Kategorie-Scores
+            document.getElementById('demografieScore').textContent = categoryScores.demografie;
+            document.getElementById('vermoegenScore').textContent = categoryScores.vermoegen;
+            document.getElementById('bindungScore').textContent = categoryScores.bindung;
+            document.getElementById('werteScore').textContent = categoryScores.werte;
+            
+            // Bestimme Lead-Kategorie
+            const leadBadge = document.getElementById('leadCategory');
+            if (totalScore >= 115) {
+                leadBadge.textContent = 'A-Lead (Top)';
+                leadBadge.className = 'lead-badge a-lead';
+            } else if (totalScore >= 75) {
+                leadBadge.textContent = 'B-Lead (Mittel)';
+                leadBadge.className = 'lead-badge b-lead';
+            } else if (totalScore > 0) {
+                leadBadge.textContent = 'C-Lead (Niedrig)';
+                leadBadge.className = 'lead-badge c-lead';
+            } else {
+                leadBadge.textContent = 'Keine Bewertung';
+                leadBadge.className = 'lead-badge';
+            }
+        }
+
+        function resetScoring() {
+            // Entferne alle Auswahlen
+            document.querySelectorAll('.score-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Setze Daten zurück
+            selectedOptions = {};
+            categoryScores = {
+                demografie: 0,
+                vermoegen: 0,
+                bindung: 0,
+                werte: 0
+            };
+            
+            // Aktualisiere Anzeige
+            updateScoreDisplay();
+        }
+    </script>
+</body>
+</html>
